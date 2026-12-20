@@ -1,8 +1,35 @@
 """Local stdio-only MCP entry point. Grant access by selecting a target at launch."""
 import argparse
 import io
+import threading
 from mcp.server.fastmcp import FastMCP, Image
 from .desktop import Desktop
+
+
+class Session:
+    """Defer display creation until a tool is actually used."""
+    def __init__(self,target):
+        self.target = target
+        self.stop = threading.Event()
+        self.lock = threading.Lock()
+        self.instance = None
+        self.visible = False
+        self.observe = lambda _: None
+
+    def __getattr__(self,name):
+        with self.lock:
+            if self.instance is None:
+                if self.stop.is_set():
+                    raise InterruptedError("Gestoppt")
+                desk = Desktop(self.target)
+                desk.visible,desk.observe,desk.stop = self.visible,self.observe,self.stop
+                self.instance = desk
+        return getattr(self.instance,name)
+
+    def close(self):
+        self.stop.set()
+        if self.instance:
+            self.instance.close()
 
 
 def server_for(desk):
@@ -46,7 +73,7 @@ def main():
     parser.add_argument("--target",choices=["main","second"],required=True)
     parser.add_argument("--watch",action="store_true",help="Show live feedback and monitor Escape")
     args = parser.parse_args()
-    desk = Desktop(args.target)
+    desk = Session(args.target)
     try:
         server = server_for(desk)
         if args.watch:

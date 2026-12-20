@@ -19,8 +19,7 @@ def watch(desk, server):
     overlay = Overlay()
     app.setQuitOnLastWindowClosed(False)
     second = desk.target=="second"
-    if second:
-        screen.show()
+    started = False
     desk.visible = True
     desk.observe = bus.activity.emit
 
@@ -36,12 +35,21 @@ def watch(desk, server):
             overlay.record(a,(desk.width,desk.height))
 
     def poll():
+        nonlocal started
+        if closed.is_set():
+            app.quit()
+            return
+        if desk.instance is None:
+            return
+        if not started:
+            started = True
+            if second:
+                screen.show()
+                threading.Thread(target=stream,daemon=True).start()
         if esc.poll() or (second and not screen.isVisible()):
             desk.stop.set()
             screen.setWindowTitle("KuroiDesk  ·  MCP gestoppt")
-        if closed.is_set():
-            app.quit()
-        elif second and time.monotonic()-screen.trail.last < 1.3:
+        if second and time.monotonic()-screen.trail.last < 1.3:
             screen.update()
 
     def serve():
@@ -63,6 +71,4 @@ def watch(desk, server):
     timer.timeout.connect(poll)
     timer.start(25)
     threading.Thread(target=serve,daemon=True).start()
-    if second:
-        threading.Thread(target=stream,daemon=True).start()
     app.exec()

@@ -109,7 +109,9 @@ def start(second):
         time.sleep(.15)
         if terminal.poll() is not None:
             raise RuntimeError(f"xterm beendet (Code {terminal.returncode}). Fonts und PTY prüfen.")
-    width, height = command("xdotool", "getdisplaygeometry").split()
+    # Keep the private viewport stable even if a distro advertises a larger
+    # virtual framebuffer while the window manager is negotiating RandR.
+    width, height = (1280,720) if second else command("xdotool", "getdisplaygeometry").split()
     return dict(width=int(width), height=int(height), home=os.path.expanduser("~"))
 
 
