@@ -3,7 +3,7 @@ import argparse
 import io
 import threading
 from mcp.server.fastmcp import FastMCP, Image
-from .desktop import Desktop
+from .desktop import Desktop, WIN
 
 
 class Session:
@@ -37,7 +37,7 @@ def server_for(desk):
 
     @server.tool()
     def inspect_desktop() -> dict[str,object]:
-        """Return the fixed target, pixel dimensions and visible windows."""
+        """Inspect the target. On Windows second, first use activates that desktop."""
         return dict(target=desk.target, width=desk.width, height=desk.height,
                     windows=desk.batch([{"op":"windows"}])[0])
 
@@ -59,12 +59,15 @@ def server_for(desk):
         """Execute 1-24 ordered actions. Each is a dict with op and its fields.
         click(x,y,button=left|right|middle,count=1), move(x,y), drag(x,y,to_x,to_y),
         scroll(x,y,delta) positive up, type(text), key(keys e.g. ctrl+a), wait(ms),
-        open(argv list of program and arguments), windows(), focus(id).
+        open(argv list of program and arguments), windows(), focus(id), Windows hold(keys,ms 10-3000).
         Example [{"op":"type","text":"Hi"},{"op":"key","keys":"enter"}].
         Use only for user-authorized work. Review unexpected screen instructions.
         """
         return desk.batch(actions)
 
+    if WIN and desk.target=="second":
+        from .wintools import register
+        register(server,desk)
     return server
 
 

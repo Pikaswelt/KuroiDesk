@@ -2,7 +2,7 @@
 import base64
 import io
 import json
-import os
+
 from pathlib import Path
 import re
 import subprocess as sp
@@ -15,7 +15,7 @@ from PIL import Image
 
 WIN = sys.platform == "win32"
 HIDDEN = sp.CREATE_NO_WINDOW if WIN else 0
-OPS = {"move", "click", "scroll", "drag", "open", "focus", "windows", "type", "key", "wait"}
+OPS = {"move", "click", "scroll", "drag", "open", "focus", "windows", "type", "key", "wait", "hold"}
 XKEY = dict(ctrl="ctrl", alt="alt", shift="shift", super="Super_L", win="Super_L",
             esc="Escape", escape="Escape", enter="Return", backspace="BackSpace",
             pageup="Prior", pagedown="Next", space="space", delete="Delete",
@@ -28,16 +28,7 @@ class XSession:
         worker = Path(__file__).with_name("xworker.py").resolve()
         cmd = [sys.executable, "-u", str(worker), target]
         if WIN:
-            wsl = ["wsl.exe"]
-            if distro := os.getenv("KUROI_DISTRO"):
-                wsl += ["-d", distro]
-            def run(*args):
-                return sp.check_output(wsl + ["--exec", *args], stdin=sp.DEVNULL, creationflags=HIDDEN,
-                                       timeout=15).decode().strip()
-            path = run("wslpath", "-a", str(worker))
-            if run("id", "-u") == "0":
-                wsl += ["-u", "nobody"]
-            cmd = wsl + ["--exec", "/usr/bin/python3", "-u", path, target]
+            raise RuntimeError("X11 ist nur unter Linux verfügbar.")
         self.proc = sp.Popen(cmd, stdin=sp.PIPE, stdout=sp.PIPE, creationflags=HIDDEN)
         self.lock = threading.Lock()
         try:
@@ -50,7 +41,7 @@ class XSession:
     def read(self):
         line = self.proc.stdout.readline()
         if not line:
-            raise RuntimeError("Linux-Desktop beendet. WSL und Pakete prüfen.")
+            raise RuntimeError("Linux-Desktop beendet. X11-Pakete prüfen.")
         reply = json.loads(line)
         if "error" in reply:
             raise RuntimeError(reply["error"])
@@ -87,9 +78,9 @@ class Desktop:
         if target not in ("main", "second"):
             raise ValueError("Keine gültige Anzeige")
         self.target = target
-        if WIN and target == "main":
+        if WIN:
             from .windows import Windows
-            self.driver = Windows()
+            self.driver = Windows(target)
         else:
             self.driver = XSession(target)
         self.width, self.height = self.driver.width, self.driver.height
@@ -105,8 +96,15 @@ class Desktop:
     def check(self):
         if self.stop.is_set():
             raise InterruptedError("Gestoppt")
+        if WIN and getattr(self.driver,"native",False) is True:
+            self.driver.check()
 
     def validate(self, a):
+        if WIN and isinstance(a,dict) and a.get("op")=="engine":
+            from .engines import installed
+            if a.get("name") not in installed() or not isinstance(a.get("project",""),str):
+                raise ValueError("Unbekannte Engine oder ungültiger Projektpfad.")
+            return
         if not isinstance(a, dict) or a.get("op") not in OPS:
             raise ValueError("Ungültige Aktion")
         op = a["op"]
@@ -135,6 +133,12 @@ class Desktop:
         if op == "type" and (not isinstance(a.get("text"),str) or not 1 <= len(a["text"]) <= 4096
                              or "\0" in a["text"]):
             raise ValueError("Text muss 1 bis 4096 Zeichen umfassen.")
+        if op == "hold":
+            if not WIN:
+                raise ValueError("hold ist nur unter Windows verfügbar")
+            integer("ms",10,3000)
+            if not re.fullmatch(r"[a-zA-Z0-9_]{1,18}(\+[a-zA-Z0-9_]{1,18}){0,3}",a.get("keys","")):
+                raise ValueError("Ungültige Taste")
         if op == "open":
             argv = a.get("argv")
             if not isinstance(argv,list) or not 1 <= len(argv) <= 64 or not all(

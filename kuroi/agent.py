@@ -55,10 +55,13 @@ def codex(prompt, frame, desk):
     with tempfile.TemporaryDirectory(prefix="kuroi-turn-") as tmp:
         image = Path(tmp) / "screen.png"
         reply = Path(tmp) / "response.txt"
-        frame.save(image, compress_level=1)
+        if frame is not None:
+            frame.save(image, compress_level=1)
         args = [binary, "exec", "--ephemeral", "--ignore-user-config",
-                "--skip-git-repo-check", "--sandbox", "read-only", "-o", str(reply),
-                "-i", str(image), "--", "-"]
+                "--skip-git-repo-check", "--sandbox", "read-only", "-o", str(reply)]
+        if frame is not None:
+            args.extend(["-i", str(image)])
+        args.extend(["--", "-"])
         with sp.Popen(args, cwd=tmp, stdin=sp.PIPE, stdout=sp.DEVNULL,
                       stderr=sp.DEVNULL, creationflags=HIDDEN) as p:
             try:
@@ -82,11 +85,12 @@ def codex(prompt, frame, desk):
 
 def ollama(prompt, frame, desk):
     buf = io.BytesIO()
-    frame.save(buf, format="JPEG", quality=88)
+    if frame is not None:
+        frame.save(buf, format="JPEG", quality=88)
     body = {"model":os.getenv("KUROI_MODEL", "qwen2.5vl:7b"), "format":"json",
             "stream":False, "options":{"temperature":0},
             "messages":[{"role":"user","content":prompt,
-                         "images":[base64.b64encode(buf.getvalue()).decode()]}]}
+                         "images":[base64.b64encode(buf.getvalue()).decode()] if frame is not None else []}]}
     data = json.dumps(body).encode()
     request = urllib.request.Request("http://127.0.0.1:11434/api/chat", data,
                                      {"Content-Type":"application/json"})
@@ -110,14 +114,20 @@ def ollama(prompt, frame, desk):
 
 
 def run(desk, goal, planner, log, approve):
-    system = "Windows" if WIN and desk.target == "main" else "Linux X11"
+    system = ("Native Windows 11, primary monitor. Use installed Windows programs. "
+              "You can use op hold with keys and ms (10-3000) for ordinary held input. "
+              "Do not switch desktops." if WIN else "Linux X11")
+    if WIN:
+        from .engines import installed
+        system += (' Launch installed editors via {"op":"engine","name":"exact name","project":"optional absolute path"}. '
+                   'Omit project to start normally. Available names: '+json.dumps(list(installed())))
     history = []
     for step in range(16):
         desk.check()
         log(f"Schritt {step+1}  ·  Bildschirm lesen")
         windows = desk.batch([{"op":"windows"}])[0]
         frame = desk.snapshot()
-        if desk.target=="second":
+        if not WIN and desk.target=="second":
             system = ("Linux X11 with xterm. Use mousepad --disable-server for visible coding, "
                       "wine for compatible .exe files if installed. Never use Windows host interop.")
         state = dict(system=system, size=frame.size, windows=windows[:25],

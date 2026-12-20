@@ -547,7 +547,7 @@ class Panel(QMainWindow):
         self.bus.review.emit((actions,event,answer))
         while not event.wait(.1):
             self.active.check()
-        if self.active.target=="main":
+        if WIN or self.active.target=="main":
             self.active.stop.wait(.5)
         return answer[0]
 
@@ -557,7 +557,7 @@ class Panel(QMainWindow):
             answer.append(False)
             event.set()
             return
-        self.dialog = QDialog()
+        self.dialog = QDialog(self if not self.isMinimized() else None)
         self.dialog.setWindowTitle("Aktionen freigeben")
         self.dialog.resize(590,360)
         layout = QVBoxLayout(self.dialog)
@@ -565,7 +565,10 @@ class Panel(QMainWindow):
         layout.addWidget(label(f"{target}  /  {len(actions)} Aktionen","status"))
         listing = QPlainTextEdit()
         listing.setReadOnly(True)
-        listing.setPlainText("\n\n".join(json.dumps(a,ensure_ascii=False) for a in actions))
+        if "files" in actions[0] and isinstance(actions[0]["files"],dict):
+            listing.setPlainText("\n\n".join(f"── {name} ──\n{code}" for name,code in actions[0]["files"].items()))
+        else:
+            listing.setPlainText("\n\n".join(json.dumps(a,ensure_ascii=False) for a in actions))
         layout.addWidget(listing)
         buttons = QDialogButtonBox()
         buttons.addButton("Ausführen",QDialogButtonBox.AcceptRole)
@@ -621,6 +624,17 @@ def main():
     app = QApplication(sys.argv)
     app.setStyle("Fusion")
     app.setStyleSheet(STYLE)
-    panel = Panel()
+    if WIN:
+        from .winpanel import WindowsPanel
+        panel = WindowsPanel()
+    else:
+        panel = Panel()
     panel.show()
+    if WIN and "--desktop" in sys.argv:
+        def enter():
+            try:
+                panel.enter()
+            except Exception as exc:
+                panel.status(exc)
+        QTimer.singleShot(150,enter)
     sys.exit(app.exec())

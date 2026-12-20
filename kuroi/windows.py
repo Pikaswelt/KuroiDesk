@@ -8,6 +8,7 @@ from PIL import ImageGrab
 import win32api as api
 import win32con as con
 import win32gui as gui
+from . import spaces
 
 user = c.windll.user32
 user.SetProcessDPIAware()
@@ -44,7 +45,7 @@ def write(text, check):
         inject(events)
 
 
-def shortcut(combo):
+def shortcut(combo, hold_ms=0, check=lambda: None):
     aliases = {"ctrl": "CONTROL", "alt": "MENU", "super": "LWIN", "win": "LWIN",
                "esc": "ESCAPE", "enter": "RETURN", "backspace": "BACK",
                "pageup": "PRIOR", "pagedown": "NEXT"}
@@ -55,40 +56,77 @@ def shortcut(combo):
         if not code:
             raise ValueError(f"Unbekannte Taste: {name}")
         keys.append(code)
-    inject([key_event(k) for k in keys] + [key_event(k, up=True) for k in reversed(keys)])
+    down = [key_event(k) for k in keys]
+    up = [key_event(k, up=True) for k in reversed(keys)]
+    check()
+    if not hold_ms:
+        inject(down+up)
+        return
+    try:
+        inject(down)
+        end = time.monotonic()+hold_ms/1000
+        while time.monotonic()<end:
+            check()
+            time.sleep(.012)
+    finally:
+        inject(up)
 
 
 class Windows:
-    def __init__(self):
+    native = True
+
+    def __init__(self,target="main"):
+        self.target = target
+        self.id = spaces.ensure() if target=="second" else spaces.current()
+        if target=="main" and self.id==spaces.saved():
+            raise RuntimeError("Zuerst zum gewünschten Hauptdesktop wechseln.")
         self.width, self.height = api.GetSystemMetrics(0), api.GetSystemMetrics(1)
         self.home = ""
 
+    def check(self):
+        spaces.require(self.id)
+
     def screen(self):
-        return ImageGrab.grab(bbox=(0, 0, self.width, self.height)).convert("RGB")
+        self.check()
+        image = ImageGrab.grab(bbox=(0, 0, self.width, self.height)).convert("RGB")
+        self.check()
+        return image
 
     def execute(self, a, check):
         op = a["op"]
+        self.check()
         if op == "windows":
-            rows = []
-            def add(hwnd, _):
-                if gui.IsWindowVisible(hwnd) and (title := gui.GetWindowText(hwnd)):
-                    rows.append({"title": title[:180], "id": hwnd})
-            gui.EnumWindows(add, None)
-            return rows[:80]
+            return spaces.windows(self.id)
         if op == "focus":
             hwnd = a["id"]
+            with spaces.manager() as manager:
+                if manager.owner(hwnd)!=self.id:
+                    raise RuntimeError("Fenster gehört nicht zum gewählten Desktop.")
             if gui.IsIconic(hwnd):
                 gui.ShowWindow(hwnd, con.SW_RESTORE)
             gui.SetForegroundWindow(hwnd)
             if gui.GetForegroundWindow() != hwnd:
                 raise RuntimeError("Windows blockiert den Fokuswechsel.")
+        elif op=="engine":
+            from . import engines
+            name = a["name"]
+            path = engines.installed()[name]
+            args = engines.command(name,path,a.get("project",""))
+            pid = engines.launch(args,self.id)
+            win = engines.check_window(pid,self.id,unity=name.lower().startswith("unity"),check=check)
+            if not win:
+                raise RuntimeError("Editorfenster noch nicht bestätigt. Bitte Startdialog prüfen.")
+            return win
         elif op == "open":
             return subprocess.Popen(a["argv"], close_fds=True, stdin=subprocess.DEVNULL,
                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).pid
         elif op == "type":
             write(a["text"], check)
-        elif op == "key":
-            shortcut(a["keys"])
+        elif op in ("key","hold"):
+            keys = a["keys"].lower().split("+")
+            if ("win" in keys or "super" in keys) and "ctrl" in keys:
+                raise ValueError("Desktopwechsel sind eigene Aktionen.")
+            shortcut(a["keys"],a["ms"] if op=="hold" else 0,check)
         else:
             x, y = a["x"], a["y"]
             api.SetCursorPos((x, y))

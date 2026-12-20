@@ -1,88 +1,71 @@
-# KuroiDesk
+# KuroiDesk 0.2 für Windows
 
-Ein lokales Kontrollfenster für KI-Aufträge unter Windows und Linux. Wähle den Hauptdesktop oder starte eine zweite Linux-Arbeitsfläche mit eigenem Mauszeiger und Tastaturfokus.
+Ein eigener **Windows-Desktop in Win+Tab** für deine KI. KuroiDesk legt ihn einmal an, erkennt ihn an seiner Windows-ID wieder und kann dort installierte Windows-Programme öffnen. Auf Windows wird weder WSL noch Wine gestartet.
 
-**[Windows-Vorabversion](https://github.com/Pikaswelt/KuroiDesk/releases) · [MCP-Skill](skills/kuroi-desk/SKILL.md) · [Tests](https://github.com/Pikaswelt/KuroiDesk/actions)**
+[Windows-EXE und SHA256](https://github.com/Pikaswelt/KuroiDesk/releases/tag/v0.2.0-alpha.1) · [MCP-Skill](skills/kuroi-desk/SKILL.md) · [Tests](https://github.com/Pikaswelt/KuroiDesk/actions)
 
-## Direkt loslegen
+## Schnellstart
 
-1. Starte unter Windows die EXE oder aus dem Quellcode `python -m kuroi`. Für den Hauptdesktop unter Windows brauchst du kein Linux.
-2. Wähle **KI-Desktop → Desktop starten**. Für die eigene Ansicht klicke **Eigenes Fenster** oder unter Windows **Neuer Windows-Desktop**. Dieser Knopf sendet Win+Strg+D und öffnet anschließend den Viewer. Falls Windows das Fenster anders platziert, verschiebe es über [Win+Tab](https://support.microsoft.com/en-us/windows/experience/how-to-multitask-in-windows). Mit Win+Strg+Pfeil wechselst du zwischen den Arbeitsflächen.
-3. Probiere Terminal und Code-Editor direkt aus. Im eigenen Fenster kannst du klicken, ziehen, scrollen und tippen. Eine manuelle Eingabe im Viewer stoppt den laufenden GUI-Auftrag.
-4. Wähle ein Modell. Gib den Auftrag ein oder nutze unter Windows Win+H im Eingabefeld. Beispiel „Öffne Mousepad, schreibe ein kurzes Python-Beispiel und lasse es ungespeichert zur Ansicht offen.“
-5. Bestätige das Ziel und prüfe die vorgeschlagenen Aktionen. **Stopp** oder **zweimal Esc** unter Windows und X11 bricht den Auftrag ab. Bereits gestartete Apps und ausgeführte Befehle können weiterlaufen.
+1. Starte die unsignierte Windows-x64-Vorabversion. **KI-Desktop öffnen** legt einen virtuellen Desktop an oder wechselt zum gespeicherten Desktop. Mit `KuroiDesk-Windows.exe --desktop` öffnet ihn auch ein lokaler Agent direkt.
+2. Nutze **Engine …** für einen Editor oder **App öffnen …** für andere Windows-Programme. Warte vor dem Zurückwechseln auf die Fensterbestätigung. Wechsle über **Win+Tab** oder Win+Strg+Pfeil. Die Schaltfläche **Zurück wechseln** bringt dich zum Ausgangsdesktop.
+3. **Startprogramme** merkt sich ausgewählte EXE-Pfade. Sie starten beim Öffnen des KI-Desktops über KuroiDesk, sofern dort kein zugehöriges Fenster gefunden wird. **Projekt wählen** speichert den Zielordner für Builds. Die letzte Engine- und Projektauswahl bleibt im Engine-Dialog erhalten. Windows-Autostart wird nicht geändert.
+4. Wähle den Modus, gib den Auftrag ein und prüfe die Freigabe. Unter Windows kannst du im Textfeld mit **Win+H** diktieren. **Stopp** oder zweimal **Esc** unterbricht einen laufenden GUI-Auftrag.
 
-| Ziel | Funktion | Grenze |
+| Modus | Was läuft auf Desktop 2? | Auf Desktop 1 weiterarbeiten? |
 | --- | --- | --- |
-| Windows-Hauptdesktop | Native Apps, Programmstarts, Fenster, Maus und Tastatur | Primärmonitor und aktuelle Benutzerrechte. Der Fokus wird geteilt. |
-| KI-Desktop auf Windows | Eigene X11-Sitzung in WSL 2 mit Livebild, Terminal, Editor und optional Wine | Nur kompatible Windows-Programme. Keine zweite native Windows-Anmeldung. |
-| Linux-Hauptdesktop | X11 mit xdotool und scrot | Wayland-Hauptdesktops werden abgelehnt. |
-| KI-Desktop auf Linux | Separater Xvfb-Server mit Openbox, auch bei Wayland auf dem Host | Unter Wayland den Stoppknopf nutzen. |
+| Apps und Spiele | Primärmonitor sehen, Programme öffnen, Mauswege, Klicks, Drag, Scrollen, Text, Tastenkürzel, Tasten bis drei Sekunden halten | Freie Eingabe braucht den aktiven Desktop. Ein Desktopwechsel stoppt den Auftrag. |
+| Windows-Elemente | Zugängliche Textfelder setzen und Schaltflächen auslösen. Fenster- und Elementnamen liefern den Kontext. | Ja, bei unterstützten Windows-Controls. Ein Programm kann Dialoge öffnen. |
+| Code und Builds | Neue Projekte erstellen, Quelltext anzeigen, C# mit dem lokalen .NET-Framework-Compiler bauen | Ja. Die App startet fertige Builds nicht automatisch. Andere Sprachen liefern hier Quelltext. |
+| MCP | Skripte und vorhandene Projekte über lokale Tools bauen, Editor starten, verfügbare Fenster und Controls ermitteln | Builds und passende Controls funktionieren im Hintergrund. |
 
-## Modell und Datenschutz
+**Windows teilt die Eingabe zwischen virtuellen Desktops.** Win+Tab erzeugt keine zweite Windows-Anmeldung, keinen zweiten unabhängigen Mauszeiger und keine Sicherheitsgrenze. Vollbild, Raw Input, geschützte Spiele, erhöhte Rechte und UAC können die Automation verhindern. Keine Garantie für Spielsteuerung oder Echtzeit. Der Arbeitsplatz behält seine ID, solange Windows ihn erhält. Wird er geschlossen, legt KuroiDesk beim nächsten Öffnen einen neuen an. Offene Dialoge, nicht gespeicherte Dokumente und Spielstände werden nicht rekonstruiert.
 
-- **Codex CLI** braucht eine aktuelle, angemeldete `codex`-Installation im PATH. Die GUI startet für jeden Planungsschritt einen kurzlebigen CLI-Prozess im Lesemodus. Auftrag, Bildschirmfoto, Fenstertitel und letzte Aktionen werden an den Anbieter übertragen. Das Bild und die Antwort liegen während der Anfrage in einem temporären Verzeichnis.
-- **Ollama** spricht einen laufenden lokalen Dienst unter `127.0.0.1:11434` an. Installiere vorab ein geeignetes lokales Vision-Modell. Standard ist `qwen2.5vl:7b`. Über `KUROI_MODEL` lässt sich ein anderes Modell wählen. Keine automatischen Modell-Downloads.
-- Die Oberfläche zeigt den Bildschirm fortlaufend an. Das Modell erhält ein Bild pro Planungsschritt. Bis zu zwölf Eingaben bilden einen Schritt. Nach 16 Schritten endet ein Auftrag. Der Schalter für Mauswege aktiviert lokale Bewegung, Klickring und Aktionsanzeige.
-- [OpenAI beschreibt für Skydive](https://openai.com/index/meet-skydive/) einen kontinuierlichen Audio- und Videostrom zum Modell. KuroiDesk nutzt eine eigene Implementierung mit Einzelbildern und Aktionspaketen. Das Diktat kommt von Windows. Geschwindigkeit und Zuverlässigkeit hängen vom Modell und der Verbindung ab.
+## Game-Engines
 
-**Vertrauensgrenze** Jede freigegebene Steuerung kann Programme und Terminals mit den Rechten des Benutzers bedienen. Ein eigener X-Server trennt die Eingabe, bietet aber keine Sicherheitsisolierung für Dateien, Netzwerk oder vertrauliche Daten. WSL kann auf eingebundene Windows-Laufwerke zugreifen. Halte sensible Inhalte vom Bildschirm fern und prüfe insbesondere Programmstarts und Terminaleingaben. Automatik nur bei vertrauenswürdigen Aufträgen aktivieren. Verwende keine erhöhten Rechte.
+KuroiDesk erkennt Standardinstallationen von Unity Hub-Editoren, Blender, Unreal und Godot. Andere EXE-Dateien lassen sich im Dialog auswählen. Wähle für Unity oder Godot den Projektordner, für Unreal oder Blender die Projektdatei. Bei einer abweichenden Unity-Projektversion wird der Start abgelehnt, damit kein unbeabsichtigtes Upgrade erfolgt.
 
-## Installation der zweiten Arbeitsfläche
+Die Fensterprüfung wartet bei Unity auf das echte Editorfenster. Falls der Editor anderswo erscheint, versucht KuroiDesk ausschließlich das Fenster des neu gestarteten Prozesses über [pyvda](https://pypi.org/project/pyvda/) zuzuordnen. Apps mit nur einer Instanz, Launcher mit weitergereichten Prozessen und Anmeldedialoge können eine manuelle Prüfung erfordern. Unity ohne Projekt kann den Hub öffnen.
 
-Unter Windows braucht der KI-Desktop eine funktionierende WSL-2-Distribution. Als Standard wird die aktive Standarddistribution verwendet. Setze bei Bedarf in PowerShell vor dem Start `$env:KUROI_DISTRO = "Ubuntu-24.04"`. In Ubuntu oder Debian werden die Pakete innerhalb der Distribution installiert.
+## KI, Rechte und Datenschutz
 
-```bash
-sudo apt install python3 xvfb xauth xdotool scrot openbox xterm xfonts-base
-# Optional für Code und kompatible Windows-Programme
-sudo apt install mousepad wine wine64
-```
+**Codex CLI** benötigt eine aktuelle angemeldete Installation im PATH. **Ollama** setzt ein lokales Modell und einen Dienst auf 127.0.0.1:11434 voraus. Standard ist `qwen2.5vl:7b`, konfigurierbar über `KUROI_MODEL`. Keine automatischen Modell- oder Engine-Downloads durch KuroiDesk.
 
-Der Worker läuft ohne root. Bei einer WSL-Installation mit root als Standard verwendet er `nobody` und das gemeinsame Verzeichnis `/var/tmp/kuroi-home-65534`. Für persönliche Dateien wird ein eigener normaler WSL-Benutzer empfohlen. Wine verwendet `~/.kuroi-wine`. Der erste Start kann dauern. Programme und Windows-Installationen in Wine haben eigene Einstellungen. Eine bereits installierte Windows-App funktioniert dort unter Umständen nicht. Beende parallele Sitzungen mit demselben Wine-Präfix vor einem zweiten Wine-Start.
+Im Vordergrund erhält das Modell Auftrag, Screenshot, Fenstertitel und Aktionsverlauf. Im Modus Windows-Elemente erhält es Titel und Control-Namen. Beim Erzeugen neuer Projekte erhält es Auftrag und mögliche Compilerfehler. Cloud-Aufträge übertragen diese Daten an OpenAI. Die Codex-CLI verarbeitet temporäre Bilder und Antwortdateien. Sensible Informationen aus dem Arbeitsbereich entfernen. Aktionen vorab prüfen. Die KI kann Programme und Terminals mit normalen Benutzerrechten bedienen. Stopp macht ausgeführte Aktionen nicht rückgängig und beendet bereits gestartete Apps nicht.
 
-Unter **Arch Linux** mit Desktop kann die GUI direkt aus dem Repo laufen.
+[Skydive](https://openai.com/index/meet-skydive/) arbeitet mit laufender Video- und Audioverarbeitung. KuroiDesk plant im visuellen Modus aus einzelnen Bildern mit bis zu zwölf Aktionen pro Modellantwort. Mausspur und Klickring entstehen lokal. Die Programme nutzen unterschiedliche Modellanbindungen. Es gibt keinen Beleg für gleiche Geschwindigkeit oder Funktionsabdeckung.
 
-```bash
-sudo pacman -S --needed python python-pillow pyside6 xorg-server-xvfb xorg-xauth xdotool scrot openbox xterm ttf-dejavu xorg-fonts-misc
-# Optional
-sudo pacman -S --needed mousepad wine
-python -m kuroi
-```
+## Python, Linux und MCP
 
-## Quellcode und MCP
-
-Python ab 3.10 in einer virtuellen Umgebung nutzen. Im Projektstamm ausführen.
+Python ab 3.10 in einer virtuellen Umgebung im Projektstamm verwenden.
 
 ```bash
 python -m pip install ".[mcp]"
 python -m kuroi
 ```
 
-Für lokale MCP-Clients startet `kuroi-mcp --target second --watch` eine eigene Sitzung beim ersten Werkzeugaufruf. Verwende den absoluten Programmpfad aus der Umgebung. Alternativ kann ein Client aus dem Projektstamm `python -m kuroi.mcp_server --target second --watch` starten. Der Transport ist ausschließlich stdio. Die EXE enthält die GUI. MCP läuft über das Python-Paket.
-
-| Werkzeug | Einsatz |
-| --- | --- |
-| `inspect_desktop` | Ziel, Größe und Fenster-IDs vor der ersten Aktion prüfen |
-| `act` | Bis zu 24 validierte Aktionen pro Aufruf, z. B. `[{"op":"open","argv":["mousepad","--disable-server"]}]` |
-| `screenshot` | Ganzes Bild oder Ausschnitt mit x, y, width, height. Koordinaten zum Klicken auf den Ursprung des Gesamtbilds beziehen. |
-
-MCP hat eine eigene Sitzung ohne die Einzelfreigaben der GUI. Nur mit vertrauenswürdigen Clients verwenden. Mit `--watch` erscheint die Vorschau des zweiten Desktops. Schließen oder zweimal Esc beendet dort die Steuerung bis zum nächsten Serverstart. Ohne Watch-Modus über den Client beenden. Nur bei ausdrücklichem Wunsch `--target main` verwenden. Der zugehörige [Skill](skills/kuroi-desk/SKILL.md) ist separat installierbar.
-
-## Prüfen und bauen
-
-```bash
-python -m unittest discover -s tests -v
-python tests/mcp_roundtrip.py
-```
-
-Mit `KUROI_INTEGRATION=1` prüft die Testsuite zusätzlich einen echten Xvfb-Desktop mit Terminal, Tastatureingabe und Screenshot. GitHub Actions prüft Windows und Arch. Die Windows-EXE lässt sich mit installiertem PyInstaller aus dem Projektstamm erzeugen.
+Der Windows-Download enthält die GUI. MCP läuft über das Python-Paket, mit eigenem Prozess und ausschließlich über stdio. Beispiel für die optionale Registrierung in Codex mit aktivierter Umgebung:
 
 ```powershell
-python -m PyInstaller --onefile --windowed --name KuroiDesk --add-data "kuroi/xworker.py:kuroi" launcher.py
+codex mcp add kuroi-desk -- (Get-Command kuroi-mcp).Source --target second --watch
 ```
 
-Der Schalter `--self-test` der EXE testet einen separaten WSL-Desktop und beendet sich bei Erfolg mit Code 0. Die Vorabversion ist unsigniert.
+Der Server erstellt erst bei Benutzung einen Desktop. `workspace_status` und `list_engines` schalten nicht um. `start_workspace` aktiviert den KI-Desktop. `launch_engine` nimmt den Namen aus der Liste und optional `project`. `return_to_user` wechselt zurück. `window_controls` arbeitet mit den aufgelisteten IDs, `run_build` führt freigegebene lokale Programme im Projektordner aus. `inspect_desktop`, `act` und `screenshot` arbeiten auf dem vorgesehenen Ziel. Ausschnitte sparen Bildkontext. Die GUI-Freigaben gelten nicht für MCP. Nur vertrauenswürdige Clients verbinden. Der Projektordner ist ein Arbeitsverzeichnis und keine Sandbox. Für den Hauptdesktop ist ein separater, bewusst mit `--target main` gestarteter Server erforderlich.
 
-## Komponenten
+**Arch Linux** nutzt einen eigenen X11-Pfad. Für den Linux-Hauptdesktop ist X11 erforderlich. Der zweite Linux-Desktop läuft mit Xvfb und Openbox, auch unter einem Wayland-Host. In einer Wayland-Sitzung den Stoppknopf nutzen.
 
-Die GUI verwendet [Qt for Python / PySide6 und Shiboken](https://www.qt.io/development/qt-framework/python-bindings), [Pillow](https://github.com/python-pillow/Pillow), [pywin32](https://github.com/mhammond/pywin32) und [CPython](https://www.python.org/). Die EXE wird mit [PyInstaller](https://pyinstaller.org/) erstellt. Das optionale MCP-Paket verwendet das [Python SDK](https://github.com/modelcontextprotocol/python-sdk). Linux-Pakete und Modelle werden getrennt installiert.
+```bash
+sudo pacman -S --needed python python-pillow pyside6 xorg-server-xvfb xorg-xauth xdotool scrot openbox xterm ttf-dejavu xorg-fonts-misc
+python -m kuroi
+```
+
+## Tests und Windows-Build
+
+```powershell
+python -m unittest discover -s tests -v
+python tests/mcp_roundtrip.py
+python -m PyInstaller --onefile --windowed --collect-submodules pyvda --add-data "PYVDA-LICENSE.txt:." --name KuroiDesk-Windows launcher.py
+```
+
+Der MCP-Test und `--self-test` schalten unter Windows kurz den Desktop um. Der Selbsttest bedient ein eigenes Testfenster. Die GitHub-Tests prüfen die Windows-Imports und Logik. Auf Arch wird zusätzlich ein echtes Xvfb-Terminal mit `KUROI_INTEGRATION=1` geprüft. Der lokale Windows-Test mit grafischer Sitzung bleibt separat.
+
+Verwendete Komponenten sind [Qt for Python](https://www.qt.io/development/qt-framework/python-bindings), [Pillow](https://github.com/python-pillow/Pillow), [pywin32](https://github.com/mhammond/pywin32), [pyvda](PYVDA-LICENSE.txt), [comtypes](https://github.com/enthought/comtypes), [CPython](https://www.python.org/), [PyInstaller](https://pyinstaller.org/) und optional das [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk).

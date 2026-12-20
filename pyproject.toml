@@ -4,13 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "kuroi-desk"
-version = "0.1.0"
+version = "0.2.0"
 description = "Local desktop actions and a parallel Linux workspace for AI assistants"
 requires-python = ">=3.10"
 dependencies = [
   "Pillow>=10",
   "PySide6-Essentials>=6.6,<7",
   "pywin32>=306; sys_platform == 'win32'",
+  "pyvda>=0.6,<0.7; sys_platform == 'win32'",
 ]
 
 [project.optional-dependencies]

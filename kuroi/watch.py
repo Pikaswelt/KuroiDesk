@@ -6,6 +6,7 @@ from PySide6.QtCore import QTimer
 from PySide6.QtGui import QImage
 from PySide6.QtWidgets import QApplication
 from .ui import Bus, Screen, Escape, Overlay
+from .desktop import WIN
 
 
 def watch(desk, server):
@@ -18,7 +19,7 @@ def watch(desk, server):
     screen.resize(1120,630)
     overlay = Overlay()
     app.setQuitOnLastWindowClosed(False)
-    second = desk.target=="second"
+    second = not WIN and desk.target=="second"
     started = False
     desk.visible = True
     desk.observe = bus.activity.emit

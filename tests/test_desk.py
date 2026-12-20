@@ -1,6 +1,7 @@
 import json
 import os
 import threading
+import sys
 import time
 import unittest
 from unittest.mock import Mock
@@ -59,7 +60,7 @@ class Actions(unittest.TestCase):
             Desktop("auto")
 
 
-@unittest.skipUnless(os.getenv("KUROI_INTEGRATION"),"requires Xvfb or WSL")
+@unittest.skipUnless(sys.platform!="win32" and os.getenv("KUROI_INTEGRATION"),"requires Xvfb")
 class Live(unittest.TestCase):
     def test_live_terminal(self):
         desk = Desktop("second")
