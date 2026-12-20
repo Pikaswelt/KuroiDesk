@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kuroi-desk"
+version = "0.1.0"
+description = "Local desktop actions and a parallel Linux workspace for AI assistants"
+requires-python = ">=3.10"
+dependencies = [
+  "Pillow>=10",
+  "PySide6-Essentials>=6.6,<7",
+  "pywin32>=306; sys_platform == 'win32'",
+]
+
+[project.optional-dependencies]
+mcp = ["mcp>=1.12,<2"]
+
+[project.gui-scripts]
+kuroi-desk = "kuroi.ui:main"
+
+[project.scripts]
+kuroi-mcp = "kuroi.mcp_server:main"
+
+[tool.setuptools]
+packages = ["kuroi"]

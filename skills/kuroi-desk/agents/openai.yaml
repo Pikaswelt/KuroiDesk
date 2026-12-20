@@ -1,0 +1,4 @@
+interface:
+  display_name: "KuroiDesk"
+  short_description: "Steuere Apps sichtbar auf dem gewählten Desktop"
+  default_prompt: "Nutze $kuroi-desk, prüfe den KI-Desktop und zeige mir dort die Arbeit im Editor."
