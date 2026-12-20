@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="282" viewBox="0 0 1200 282" role="img" aria-labelledby="name description">
+  <title id="name">KuroiDesk</title>
+  <desc id="description">Ein eigener Desktop für deine KI. Zwei schwebende Fenster über einem blauen Farbverlauf.</desc>
+  <defs>
+    <linearGradient id="sky" x2="1" y2=".25">
+      <stop stop-color="#102c83"/><stop offset=".54" stop-color="#175cd9"/><stop offset=".85" stop-color="#2589fb"/><stop offset="1" stop-color="#56ccfa"/>
+    </linearGradient>
+    <linearGradient id="crest" x1=".26" y1=".2" x2=".6" y2=".84">
+      <stop stop-color="#acfcff"/><stop offset=".24" stop-color="#57ddff"/><stop offset=".53" stop-color="#229bfa"/><stop offset="1" stop-color="#324bfc"/>
+    </linearGradient>
+    <linearGradient id="near" x1=".37" y1=".3" x2=".59" y2=".95">
+      <stop stop-color="#e0f6ff"/><stop offset=".26" stop-color="#a1cdff"/><stop offset=".61" stop-color="#a297ff"/><stop offset="1" stop-color="#7048f0"/>
+    </linearGradient>
+    <linearGradient id="glass" x2="1" y2="1">
+      <stop stop-color="#fff" stop-opacity=".85"/><stop offset=".55" stop-color="#ecf8ff" stop-opacity=".65"/><stop offset="1" stop-color="#d8e9ff" stop-opacity=".7"/>
+    </linearGradient>
+    <linearGradient id="front" x1="0" x2=".85" y1="0" y2="1">
+      <stop stop-color="#fff"/><stop offset="1" stop-color="#daedff"/>
+    </linearGradient>
+    <clipPath id="frame"><rect width="1200" height="282" rx="33"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <path fill="url(#sky)" d="M0 0H1200V282H0Z"/>
+    <path fill="url(#crest)" d="M340 300C710 259 707 150 894 99S1088 2 1155 -16L1280 -16V300Z"/>
+    <path fill="#44beff" opacity=".36" d="M431 303C774 261 732 112 960 101S1135 89 1224 35L1224 301Z"/>
+    <path fill="url(#near)" d="M645 321C775 166 1007 312 1094 150C1144 58 1222 77 1265 26V310Z"/>
+    <path fill="#763ffa" opacity=".29" d="M915 300C1077 297 1086 105 1278 113V300Z"/>
+    <g transform="translate(68 72)">
+      <rect width="66" height="66" rx="17" fill="#ffffff" fill-opacity=".98"/>
+      <path d="M12 38L33 24L54 38Q57 40 54 42L36 53Q33 55 30 53L12 42Q9 40 12 38" fill="#40cfff"/>
+      <path d="M12 32L33 18L54 32Q57 34 54 36L36 47Q33 49 30 47L12 36Q9 34 12 32" fill="#fff"/>
+      <path d="M12 26L30 15Q33 13 36 15L54 26Q57 28 54 30L36 41Q33 43 30 41L12 30Q9 28 12 26" fill="#1965f6"/>
+    </g>
+    <g fill="#fff" font-family="Inter,Segoe UI,Arial,sans-serif">
+      <text x="155" y="130" font-weight="700" font-size="75" letter-spacing="-3.7">KuroiDesk</text>
+      <text x="69" y="193" font-size="32" letter-spacing="-.5">Ein eigener Desktop für deine KI.</text>
+    </g>
+    <g transform="translate(818 50) rotate(-8 105 70)">
+      <rect width="212" height="137" x="0" y="6" rx="20" fill="#0447b6" opacity=".19"/>
+      <rect width="212" height="137" rx="20" fill="url(#glass)" stroke="#fff" stroke-opacity=".8" stroke-width="2"/>
+      <g fill="#5b97ef"><circle cx="21" cy="21" r="4"/><circle cx="35" cy="21" r="4"/><circle cx="49" cy="21" r="4"/></g>
+      <g stroke="#639cf7" stroke-width="8" stroke-linecap="round">
+        <path d="M23 51h76M23 73h117M23 95h51" opacity=".58"/>
+      </g>
+    </g>
+    <g transform="translate(911 92) rotate(7 105 70)">
+      <rect width="215" height="136" y="7" rx="21" fill="#254ebe" opacity=".16"/>
+      <rect width="215" height="136" rx="21" fill="url(#front)" stroke="#fff" stroke-width="2"/>
+      <g stroke="#6b8ebd" stroke-width="5" stroke-linecap="round"><path d="M22 22h54"/></g>
+      <rect x="17" y="39" width="181" height="78" rx="14" fill="#d2e6ff"/>
+      <path stroke="#267bf7" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="7" d="M88 64L73 78L88 92M126 64L141 78L126 92M112 58L101 98"/>
+    </g>
+    <path fill="#133b99" stroke="#fff" stroke-width="5" stroke-linejoin="round" d="M1071 176l52 24-22 8 12 25-13 6-12-24-13 18Z"/>
+  </g>
+</svg>

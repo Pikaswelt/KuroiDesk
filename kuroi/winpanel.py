@@ -1,21 +1,26 @@
 """Native Windows Task View dashboard. No nested display."""
 
 from pathlib import Path
-
 import threading
 import time
 
 from PySide6.QtCore import Qt, QTimer
-from PySide6.QtGui import QIcon, QFont
-from PySide6.QtWidgets import (QWidget,QMainWindow,QVBoxLayout,QHBoxLayout,QButtonGroup,
-    QCheckBox,QComboBox,QLabel,QPlainTextEdit,QMessageBox,QFileDialog,QDialog,QListWidget,QLineEdit)
+
+from PySide6.QtWidgets import (QMainWindow,QVBoxLayout,QHBoxLayout,
+    QComboBox,QMessageBox,QFileDialog,QDialog,QListWidget,QLineEdit)
 import win32api
 
 from . import agent, spaces, engines
 from .desktop import Desktop
 from .background import ControlTask
 from .builder import BuildTask
-from .ui import Overlay,Bus,Escape,Panel,label,button,card,logo
+from .ui import Overlay,Bus,Escape,Panel,label,button
+from .dashboard import dashboard
+
+ACTIONS = {"windows":"Fenster prüfen","click":"Klicken","move":"Maus bewegen",
+           "scroll":"Scrollen","type":"Text eingeben","hold":"Taste halten",
+           "focus":"Fenster auswählen","key":"Tastenkürzel verwenden","wait":"Warten",
+           "open":"Programm öffnen","engine":"Editor starten","drag":"Ziehen"}
 
 
 class WindowsPanel(QMainWindow):
@@ -25,8 +30,7 @@ class WindowsPanel(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("KuroiDesk  ·  Windows")
-        self.setWindowIcon(QIcon(logo()))
-        self.resize(1100,690)
+        self.resize(1080,698)
         self.bus = Bus()
         self.bus.log.connect(self.status)
         self.bus.done.connect(self.finish)
@@ -38,112 +42,8 @@ class WindowsPanel(QMainWindow):
         self.busy = False
         self.last = None
 
-        self.root = QWidget()
-        self.setCentralWidget(self.root)
-        outer = QVBoxLayout(self.root)
-        outer.setContentsMargins(26,20,26,22)
-        outer.setSpacing(18)
-        header = QHBoxLayout()
-        icon = QLabel()
-        icon.setPixmap(logo().scaled(36,36,Qt.KeepAspectRatio,Qt.SmoothTransformation))
-        header.addWidget(icon)
-        header.addWidget(label("KuroiDesk","brand"))
-        header.addSpacing(15)
-        header.addWidget(label("WINDOWS  /  0.2","label"))
-        header.addStretch()
-        header.addWidget(label("2 × Esc zum Stoppen"))
-        self.stop_btn = button("Stopp",self.cancel,"stop")
-        self.stop_btn.setEnabled(False)
-        header.addSpacing(8)
-        header.addWidget(self.stop_btn)
-        outer.addLayout(header)
-        row = QHBoxLayout()
-        row.setSpacing(18)
-        outer.addLayout(row,1)
-        self.panel,left = card()
-        self.panel.setFixedWidth(360)
-        row.addWidget(self.panel)
-        left.addWidget(label("ZIEL","label"))
-        targets = QHBoxLayout()
-        self.group = QButtonGroup(self)
-        self.ai = button("KI-Desktop",self.mode)
-        self.primary = button("Hauptdesktop",self.mode)
-        for obj in (self.ai,self.primary):
-            obj.setCheckable(True)
-            self.group.addButton(obj)
-            targets.addWidget(obj)
-        self.ai.setChecked(True)
-        left.addLayout(targets)
-        self.method = QComboBox()
-        self.method.addItems(["Apps und Spiele  ·  Vordergrund","Code und Builds  ·  Hintergrund",
-                              "Windows-Elemente  ·  Hintergrund"])
-        self.method.currentIndexChanged.connect(self.mode)
-        left.addWidget(self.method)
-        self.hint = label("")
-        self.hint.setWordWrap(True)
-        left.addWidget(self.hint)
-        left.addWidget(label("AUFTRAG","label"))
-        self.goal = QPlainTextEdit()
-        self.goal.setMinimumHeight(98)
-        left.addWidget(self.goal,1)
-        left.addWidget(label("Im Textfeld mit Win + H diktieren"))
-        self.model = QComboBox()
-        self.model.addItems(["Codex CLI  ·  Cloud","Ollama  ·  Lokal"])
-        left.addWidget(self.model)
-        self.confirm = QCheckBox("Aktionspakete vorab prüfen")
-        self.confirm.setChecked(True)
-        self.follow = QCheckBox("Mauswege und Klicks zeigen")
-        self.follow.setChecked(True)
-        left.addWidget(self.confirm)
-        left.addWidget(self.follow)
-        self.go = button("Auftrag starten",self.start,"go")
-        left.addWidget(self.go)
 
-        workspace,right = card()
-        row.addWidget(workspace,1)
-        top = QHBoxLayout()
-        top.addWidget(label("WINDOWS-DESKTOPS","label"))
-        top.addStretch()
-        self.switch = button("KI-Desktop öffnen",self.toggle)
-        top.addWidget(self.switch)
-        right.addLayout(top)
-        tile = QWidget()
-        tile.setStyleSheet("QWidget#space {background:#0e272b;border:1px solid #255055;border-radius:13px;}")
-        tile.setObjectName("space")
-        content = QVBoxLayout(tile)
-        content.setContentsMargins(20,18,20,18)
-        self.current = label("","status")
-        self.ident = label("","brand")
-        self.caption = label("")
-        content.addWidget(self.current)
-        content.addWidget(self.ident)
-        content.addWidget(self.caption)
-        right.addWidget(tile)
-        self.quick = QWidget()
-        self.quick.setStyleSheet("QWidget#quick {background:transparent;}")
-        self.quick.setObjectName("quick")
-        buttons = QHBoxLayout(self.quick)
-        buttons.setContentsMargins(0,0,0,0)
-        buttons.addWidget(button("Engine …",self.engine,"go"))
-        buttons.addWidget(button("App öffnen …",self.open_app))
-        buttons.addWidget(button("Startprogramme",self.configure))
-        buttons.addWidget(button("Projekt wählen",self.choose))
-        right.addWidget(self.quick)
-        self.project = label("")
-        self.project.setWordWrap(True)
-        right.addWidget(self.project)
-        right.addWidget(label("AKTIVITÄT","label"))
-        self.activity_log = QPlainTextEdit()
-        self.activity_log.setReadOnly(True)
-        self.activity_log.setMaximumBlockCount(200)
-        self.activity_log.setFont(QFont("Consolas",10))
-        self.activity_log.setMinimumHeight(145)
-        right.addWidget(self.activity_log,1)
-        self.state = label("Bereit","status")
-        right.addWidget(self.state)
-        self.mode()
-        self.refresh()
-        self.status("Win + Tab zeigt alle Windows-Desktops.")
+        dashboard(self)
         self.poller = QTimer(self)
         self.poller.timeout.connect(self.tick)
         self.poller.start(25)
@@ -157,16 +57,16 @@ class WindowsPanel(QMainWindow):
         if elements:
             self.ai.setChecked(True)
         self.primary.setEnabled(not elements)
-        self.hint.setText("Erstellt neue Projekte und kompiliert C# mit dem Windows-Compiler. Du kannst den Desktop wechseln."
-            if coding else "Windows teilt Maus und Tastatur. Ein Desktopwechsel stoppt die Eingaben.")
-        self.goal.setPlaceholderText("Baue eine Windows-App im Projektordner …" if coding
-                                   else "Öffne den Editor und tippe einen Beispieltext …")
-        self.follow.setVisible(not coding)
-        self.confirm.setText("Quellcode vor dem Build prüfen" if coding else "Aktionspakete vorab prüfen")
+        self.hint.setText("Der Build läuft im Hintergrund. C# wird kompiliert, andere Sprachen liefern Quelltext."
+                          if coding else "Maus und Tastatur steuern den sichtbaren Desktop. Ein Wechsel stoppt den Auftrag.")
+        self.goal.setPlaceholderText("Welche App möchtest du entwickeln?" if coding
+                                     else "Was soll die KI für dich erledigen?")
+        self.follow.setVisible(not (coding or elements))
+        self.confirm.setText("Code vor dem Build prüfen" if coding else "Aktionen vorab prüfen")
         if elements:
-            self.follow.hide()
-            self.hint.setText("Bedient unterstützte Textfelder und Schaltflächen auf dem KI-Desktop ohne Maus.")
+            self.hint.setText("Die KI bedient unterstützte Textfelder und Schaltflächen im Hintergrund.")
             self.goal.setPlaceholderText("Welche geöffnete App soll die KI bedienen?")
+        self.aurora.slide(self.primary.isChecked())
 
     def refresh(self):
         try:
@@ -176,19 +76,21 @@ class WindowsPanel(QMainWindow):
             self.last = info
             number = info["ai"]
             on_ai = info["current"]==number
-            self.current.setText(f"Aktiv   /   Desktop {info['current']} von {info['desktops']}")
-            self.ident.setText(f"Desktop {number}   ·   KI" if number else "KI-Desktop einrichten")
-            self.caption.setText(f"{len(info['apps'])} Startprogramme   ·   Eigene Windows-Fenster")
-            self.switch.setText("Zurück wechseln" if on_ai else "KI-Desktop öffnen")
-            self.project.setText("Projekt   /   "+info["project"])
+            self.current.setText(f"Desktop {info['current']} von {info['desktops']} aktiv")
+            self.ident.setText(f"KI-Desktop {number}" if number else "KI-Desktop")
+            self.switch.setText("Zurück wechseln  " if on_ai else ("Öffnen  " if number else "Einrichten  "))
+            self.project.set_detail(Path(info["project"]).name or info["project"])
+            self.project.setToolTip(info["project"])
+            self.startup.set_detail(str(len(info["apps"])) if info["apps"] else "Keine")
         except Exception as exc:
             self.state.setText(str(exc))
 
     def status(self,text):
-        self.activity_log.appendPlainText(time.strftime("%H:%M:%S")+"   "+str(text)[:2500])
+        self.activity_log.appendPlainText(time.strftime("%H:%M:%S")+"   "+ACTIONS.get(str(text),str(text))[:2500])
 
     def controls(self,busy):
         self.busy = busy
+        self.dot.setStyleSheet("border-radius:4px;background:"+("#0b78ff" if busy else "#30be74"))
         self.panel.setEnabled(not busy)
         self.quick.setEnabled(not busy)
         self.stop_btn.setEnabled(busy)

@@ -1,24 +1,46 @@
-# KuroiDesk 0.2 für Windows
+![KuroiDesk – Ein eigener Desktop für deine KI](docs/cover.svg)
 
-Ein eigener **Windows-Desktop in Win+Tab** für deine KI. KuroiDesk legt ihn einmal an, erkennt ihn an seiner Windows-ID wieder und kann dort installierte Windows-Programme öffnen. Auf Windows wird weder WSL noch Wine gestartet.
+<p align="center">
+  <strong><a href="https://github.com/Pikaswelt/KuroiDesk/releases/tag/v0.3.0-alpha.1">Windows 11 herunterladen</a></strong>　·　<a href="#schnellstart">Schnellstart</a>　·　<a href="#vergleich-mit-skydive">Vergleich</a>　·　<a href="skills/kuroi-desk/SKILL.md">MCP-Skill</a>
+</p>
 
-[Windows-EXE und SHA256](https://github.com/Pikaswelt/KuroiDesk/releases/tag/v0.2.0-alpha.1) · [MCP-Skill](skills/kuroi-desk/SKILL.md) · [Tests](https://github.com/Pikaswelt/KuroiDesk/actions)
+KuroiDesk öffnet deine Windows-Apps auf einem eigenen **Win+Tab-Desktop**. Du kannst im Editor zuschauen oder auf deinem Hauptdesktop weiterarbeiten, während die KI ein C#-Projekt kompiliert.
+
+![Animierte Vorschau der Desktop-Auswahl und eines Beispielauftrags in KuroiDesk](docs/preview.gif)
 
 ## Schnellstart
 
-1. Starte die unsignierte Windows-x64-Vorabversion. **KI-Desktop öffnen** legt einen virtuellen Desktop an oder wechselt zum gespeicherten Desktop. Mit `KuroiDesk-Windows.exe --desktop` öffnet ihn auch ein lokaler Agent direkt.
-2. Nutze **Engine …** für einen Editor oder **App öffnen …** für andere Windows-Programme. Warte vor dem Zurückwechseln auf die Fensterbestätigung. Wechsle über **Win+Tab** oder Win+Strg+Pfeil. Die Schaltfläche **Zurück wechseln** bringt dich zum Ausgangsdesktop.
-3. **Startprogramme** merkt sich ausgewählte EXE-Pfade. Sie starten beim Öffnen des KI-Desktops über KuroiDesk, sofern dort kein zugehöriges Fenster gefunden wird. **Projekt wählen** speichert den Zielordner für Builds. Die letzte Engine- und Projektauswahl bleibt im Engine-Dialog erhalten. Windows-Autostart wird nicht geändert.
-4. Wähle den Modus, gib den Auftrag ein und prüfe die Freigabe. Unter Windows kannst du im Textfeld mit **Win+H** diktieren. **Stopp** oder zweimal **Esc** unterbricht einen laufenden GUI-Auftrag.
+1. Starte die [unsignierte Windows-x64-Vorabversion](https://github.com/Pikaswelt/KuroiDesk/releases/tag/v0.3.0-alpha.1). Für KI-Aufträge brauchst du eine angemeldete Codex CLI oder Ollama mit einem passenden Modell.
+2. Wähle **KI-Desktop → Einrichten**. Über **Win+Tab** wechselst du zwischen deinen Arbeitsflächen. Der Aufruf `KuroiDesk-0.3-Windows.exe --desktop` öffnet den gespeicherten Desktop direkt.
+3. Starte unter **Game-Engine** den passenden Editor. Warte auf die Fensterbestätigung. **Projektordner** legt das Ziel für neue Builds fest. **Startprogramme** speichert deine App-Auswahl für das nächste Öffnen.
+4. Wähle den Modus neben **Neuer Auftrag**. Prüfe die vorgeschlagenen Aktionen. **Stopp** oder zweimal **Esc** unterbricht einen laufenden GUI-Auftrag.
 
-| Modus | Was läuft auf Desktop 2? | Auf Desktop 1 weiterarbeiten? |
+> [!IMPORTANT]
+> Windows teilt Maus und Tastatur zwischen virtuellen Desktops. Bei **Apps und Spiele** stoppt ein Desktopwechsel den Auftrag. **Code und Builds** sowie unterstützte **Windows-Elemente** funktionieren im Hintergrund. Ein virtueller Desktop ist keine Sicherheitsgrenze.
+
+## Vergleich mit Skydive
+
+| Funktion | KuroiDesk 0.3 | ChatGPT Skydive |
 | --- | --- | --- |
-| Apps und Spiele | Primärmonitor sehen, Programme öffnen, Mauswege, Klicks, Drag, Scrollen, Text, Tastenkürzel, Tasten bis drei Sekunden halten | Freie Eingabe braucht den aktiven Desktop. Ein Desktopwechsel stoppt den Auftrag. |
-| Windows-Elemente | Zugängliche Textfelder setzen und Schaltflächen auslösen. Fenster- und Elementnamen liefern den Kontext. | Ja, bei unterstützten Windows-Controls. Ein Programm kann Dialoge öffnen. |
-| Code und Builds | Neue Projekte erstellen, Quelltext anzeigen, C# mit dem lokalen .NET-Framework-Compiler bauen | Ja. Die App startet fertige Builds nicht automatisch. Andere Sprachen liefern hier Quelltext. |
-| MCP | Skripte und vorhandene Projekte über lokale Tools bauen, Editor starten, verfügbare Fenster und Controls ermitteln | Builds und passende Controls funktionieren im Hintergrund. |
+| Programme bedienen | Klicken, tippen, scrollen, ziehen, Tasten halten | Apps sichtbar bedienen und zwischen ihnen wechseln |
+| Tempo | Einzelbilder und Aktionspakete, kein direkter Geschwindigkeitsvergleich | Laufender Bildstrom, einstellbares Aktionstempo |
+| Sprache | Text und Windows-Diktat über Win+H | Live-Sprache und Text, Rückfragen während der Arbeit |
+| Bildschirmhinweise | Mausspur und Klickring | Zeiger, Zeichnungen und Notizen |
+| Eingreifen | Stopp, zweimal Esc, Desktopwechsel im Vordergrundmodus | Maus oder Tastatur können die Ausführung pausieren |
+| Zweiter Desktop | Gespeicherter Win+Tab-Desktop, begrenzte Hintergrundsteuerung | Kein unabhängiger zweiter Windows-Eingabefokus dokumentiert |
+| Entwicklung | Engine-Start, lokale C#-Builds und MCP-Werkzeuge | Allgemeine App-Steuerung, kein vergleichbarer Engine-Starter dokumentiert |
+| Plattformen | Windows und Linux, optional lokales Ollama | ChatGPT für Windows und macOS |
 
-**Windows teilt die Eingabe zwischen virtuellen Desktops.** Win+Tab erzeugt keine zweite Windows-Anmeldung, keinen zweiten unabhängigen Mauszeiger und keine Sicherheitsgrenze. Vollbild, Raw Input, geschützte Spiele, erhöhte Rechte und UAC können die Automation verhindern. Keine Garantie für Spielsteuerung oder Echtzeit. Der Arbeitsplatz behält seine ID, solange Windows ihn erhält. Wird er geschlossen, legt KuroiDesk beim nächsten Öffnen einen neuen an. Offene Dialoge, nicht gespeicherte Dokumente und Spielstände werden nicht rekonstruiert.
+Grundlage sind die [Skydive-Hilfe](https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows) und [OpenAIs technische Beschreibung](https://openai.com/index/meet-skydive/). Der Vergleich beschreibt Funktionen. Einen gemeinsamen Leistungstest gibt es hier nicht.
+
+<details>
+<summary><strong>Was bleibt nach dem Neustart erhalten?</strong></summary>
+
+KuroiDesk merkt sich die Desktop-ID, den Projektordner, die letzte Engine-Auswahl und hinterlegte Startprogramme. Schließt du den Desktop, legt KuroiDesk beim nächsten Öffnen einen neuen an. Ungespeicherte Dokumente und Spielstände werden nicht rekonstruiert.
+
+Bei neuen Projekten kompiliert KuroiDesk C# mit dem lokalen .NET-Framework-Compiler. Andere Sprachen liefern Quelltext. Spiele mit Raw Input, geschützte Oberflächen und erhöhte Rechte können die Steuerung verhindern.
+
+</details>
 
 ## Game-Engines
 

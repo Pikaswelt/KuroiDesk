@@ -7,8 +7,8 @@ import threading
 import time
 
 from PySide6.QtCore import Qt, QObject, Signal, QTimer, QRectF
-from PySide6.QtGui import QImage, QPainter, QPen, QColor, QIcon, QPixmap
-from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QComboBox,
+from PySide6.QtGui import QImage, QPainter, QPen, QColor, QIcon
+from PySide6.QtWidgets import (QApplication, QButtonGroup,
     QFrame, QHBoxLayout, QLabel, QMainWindow, QMessageBox, QPushButton, QPlainTextEdit,
     QSizePolicy, QVBoxLayout, QWidget, QDialog, QDialogButtonBox, QFileDialog)
 
@@ -16,30 +16,7 @@ from . import agent
 from .desktop import Desktop, WIN
 from .visual import Trail, Overlay
 
-STYLE = """
-QWidget {background:#0e1117; color:#e7edf5; font:10.5pt "Segoe UI","DejaVu Sans";}
-QLabel {background:transparent;}
-QFrame#card {background:#161c25;border:1px solid #29313e;border-radius:16px;}
-QLabel#brand {font-size:21px;font-weight:700;letter-spacing:-.7px;}
-QLabel#sub {color:#93a3b6;font-size:13px;}
-QLabel#label {font-size:12px;font-weight:700;letter-spacing:1px;color:#a6b6cb;}
-QLabel#status {color:#77e4c6;font-weight:600;}
-QPushButton, QComboBox {font-family:"Segoe UI","DejaVu Sans";
- border:1px solid #344051;border-radius:9px;padding:10px 12px;
- background:#202936;font-weight:600;}
-QPushButton:hover, QComboBox:hover {background:#2c3949;}
-QPushButton:checked {background:#193b38;border:1px solid #68dbb8;color:#8ceece;}
-QPushButton#go {background:#76e3c2;color:#09241e;font-weight:700;border:0;padding:13px;}
-QPushButton#go:hover {background:#9df4d7;}
-QPushButton#stop {color:#ffa799;border-color:#703e40;background:#321f27;}
-QPushButton:disabled,QPushButton#go:disabled,QPushButton#stop:disabled {
- color:#69778b;border:1px solid #27303c;background:#171d26;}
-QPlainTextEdit {border:1px solid #394658;border-radius:10px;padding:9px;background:#10151d;}
-QPlainTextEdit:focus {border:1px solid #76e3c2;}
-QCheckBox {background:transparent;color:#bfccdb;spacing:8px;font-size:13px;}
-QComboBox {padding-right:24px;}
-QToolTip {color:white;background:#202936;}
-"""
+from .design import STYLE,mark,Switch,Menu,shadow
 
 
 def label(s, name="sub"):
@@ -67,18 +44,7 @@ def card():
 
 
 def logo():
-    pix = QPixmap(72,72)
-    pix.fill(Qt.transparent)
-    p = QPainter(pix)
-    p.setRenderHint(QPainter.Antialiasing)
-    p.setPen(Qt.NoPen)
-    for x,y,col in [(4,22,"#4486bc"),(19,7,"#76e3c2")]:
-        p.setBrush(QColor(col))
-        p.drawRoundedRect(x,y,49,39,9,9)
-        p.setBrush(QColor("#0e1117"))
-        p.drawRoundedRect(x+6,y+6,37,27,5,5)
-    p.end()
-    return pix
+    return mark(72)
 
 
 class Screen(QWidget):
@@ -97,19 +63,22 @@ class Screen(QWidget):
 
     def paintEvent(self, _):
         p = QPainter(self)
-        p.fillRect(self.rect(), QColor("#0b1017"))
         if self.frame:
+            p.fillRect(self.rect(), QColor("#0b1017"))
             p.setRenderHint(QPainter.SmoothPixmapTransform)
             p.drawImage(self.area(), self.frame)
             self.trail.paint(p,self.area(),(self.frame.width(),self.frame.height()))
         else:
             p.setRenderHint(QPainter.Antialiasing)
-            p.setPen(QPen(QColor("#253546"),2))
+            p.setPen(Qt.NoPen)
+            p.setBrush(QColor("#f2f6fe"))
+            p.drawRoundedRect(self.rect(),17,17)
+            p.setPen(QPen(QColor("#d3def2"),2))
             for x in range(10,self.width(),22):
                 for y in range(10,self.height(),22):
                     p.drawPoint(x,y)
             p.drawPixmap((self.width()-60)//2,self.height()//2-53,60,60,logo())
-            p.setPen(QColor("#b7c8db"))
+            p.setPen(QColor("#435476"))
             p.drawText(self.rect().translated(0,39),Qt.AlignCenter,self.message)
         p.end()
 
@@ -246,13 +215,14 @@ class Panel(QMainWindow):
         self.viewer.submit.connect(self.manual)
 
         root = QWidget()
+        root.setObjectName("root")
         self.setCentralWidget(root)
         layout = QVBoxLayout(root)
         layout.setContentsMargins(26,20,26,22)
         layout.setSpacing(18)
         header = QHBoxLayout()
         icon = QLabel()
-        icon.setPixmap(logo().scaled(36,36,Qt.KeepAspectRatio,Qt.SmoothTransformation))
+        icon.setPixmap(mark(41))
         header.addWidget(icon)
         header.addWidget(label("KuroiDesk","brand"))
         header.addStretch()
@@ -266,7 +236,8 @@ class Panel(QMainWindow):
         row.setSpacing(17)
         layout.addLayout(row,1)
         panel, left = card()
-        panel.setFixedWidth(345)
+        panel.setFixedWidth(360)
+        shadow(panel)
         row.addWidget(panel)
         left.addWidget(label("ARBEITSBEREICH","label"))
         targets = QHBoxLayout()
@@ -290,19 +261,19 @@ class Panel(QMainWindow):
         left.addWidget(self.goal,1)
         if WIN:
             left.addWidget(label("Im Textfeld mit Win + H diktieren"))
-        self.model = QComboBox()
-        self.model.addItems(["Codex CLI   ·   Cloud","Ollama   ·   Lokal"])
+        self.model = Menu([("Codex CLI · Cloud","cloud"),("Ollama · Lokal","local")],True)
         left.addWidget(self.model)
-        self.confirm = QCheckBox("Aktionspakete vorab prüfen")
+        self.confirm = Switch("Aktionen vorab prüfen","check")
         self.confirm.setChecked(True)
         left.addWidget(self.confirm)
-        self.follow = QCheckBox("Mausbewegung und Klicks zeigen")
+        self.follow = Switch("Mauswege und Klicks zeigen","cursor")
         self.follow.setChecked(True)
         left.addWidget(self.follow)
         self.go = button("Auftrag starten",self.start,"go")
         left.addWidget(self.go)
 
         monitor, right = card()
+        shadow(monitor)
         row.addWidget(monitor,1)
         top = QHBoxLayout()
         self.name = label("KI-DESKTOP","label")
