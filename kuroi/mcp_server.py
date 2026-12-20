@@ -15,10 +15,16 @@ def server_for(desk):
                     windows=desk.batch([{"op":"windows"}])[0])
 
     @server.tool()
-    def screenshot() -> Image:
-        """Capture this session only, in native pixels with origin at top left."""
+    def screenshot(x: int=0, y: int=0, width: int=0, height: int=0) -> Image:
+        """Native pixels. Optional crop at (x,y). Zero size extends to that edge.
+        Add the crop origin to local coordinates before passing them to act.
+        """
+        right = x+width if width else desk.width
+        bottom = y+height if height else desk.height
+        if not (0 <= x < right <= desk.width and 0 <= y < bottom <= desk.height):
+            raise ValueError("Crop outside the desktop")
         buf = io.BytesIO()
-        desk.snapshot().save(buf, "PNG", compress_level=1)
+        desk.snapshot().crop((x,y,right,bottom)).save(buf, "PNG", compress_level=1)
         return Image(data=buf.getvalue(),format="png")
 
     @server.tool()

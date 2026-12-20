@@ -1,5 +1,8 @@
 """Run from the repository root with the optional MCP extra installed."""
 import asyncio
+import base64
+import io
+from PIL import Image
 import sys
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
@@ -18,6 +21,8 @@ async def run():
         assert not response.isError
         image = await client.call_tool("screenshot",{})
         assert image.content[0].mimeType == "image/png"
+        crop = await client.call_tool("screenshot",dict(x=20,y=15,width=80,height=50))
+        assert Image.open(io.BytesIO(base64.b64decode(crop.content[0].data))).size == (80,50)
         print("MCP roundtrip OK")
 
 

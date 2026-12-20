@@ -56,7 +56,7 @@ def codex(prompt, frame, desk):
         image = Path(tmp) / "screen.png"
         reply = Path(tmp) / "response.txt"
         frame.save(image, compress_level=1)
-        args = [binary, "exec", "--ephemeral", "--ignore-user-config", "--ignore-rules",
+        args = [binary, "exec", "--ephemeral", "--ignore-user-config",
                 "--skip-git-repo-check", "--sandbox", "read-only", "-o", str(reply),
                 "-i", str(image), "--", "-"]
         with sp.Popen(args, cwd=tmp, stdin=sp.PIPE, stdout=sp.DEVNULL,
@@ -136,6 +136,8 @@ def run(desk, goal, planner, log, approve):
             raise InterruptedError("Abgebrochen")
         desk.check()
         desk.batch(actions,log)
-        history.append(actions)
+        # The model already received the goal. Do not resend large editor buffers.
+        history.append([dict(a,text=f"<{len(a['text'])} chars>") if a["op"]=="type" else a
+                        for a in actions])
         desk.stop.wait(.3)
     return "Nach 16 Schritten angehalten. Ergebnis bitte prüfen."

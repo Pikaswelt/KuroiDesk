@@ -102,9 +102,13 @@ def start(second):
         time.sleep(.16)
         if wm.poll() is not None:
             raise RuntimeError("Openbox konnte nicht starten.")
-        launch("xterm", "-title", "KuroiDesk", "-geometry", "88x24+120+90",
+        shell = ["/bin/bash","--noprofile","--norc","-i"] if os.path.exists("/bin/bash") else ["/bin/sh"]
+        terminal = launch("xterm", "-title", "KuroiDesk", "-geometry", "88x24+120+90",
                "-bg", "#10161f", "-fg", "#ccf4ef", "-fa", "monospace", "-fs", "12",
-               "-e", "/bin/bash" if os.path.exists("/bin/bash") else "/bin/sh")
+               "-e", *shell)
+        time.sleep(.15)
+        if terminal.poll() is not None:
+            raise RuntimeError(f"xterm beendet (Code {terminal.returncode}). Fonts und PTY prüfen.")
     width, height = command("xdotool", "getdisplaygeometry").split()
     return dict(width=int(width), height=int(height), home=os.path.expanduser("~"))
 

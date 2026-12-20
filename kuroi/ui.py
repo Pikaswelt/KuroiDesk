@@ -10,7 +10,7 @@ from PySide6.QtCore import Qt, QObject, Signal, QTimer, QRectF
 from PySide6.QtGui import QImage, QPainter, QPen, QColor, QIcon, QPixmap
 from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QComboBox,
     QFrame, QHBoxLayout, QLabel, QMainWindow, QMessageBox, QPushButton, QPlainTextEdit,
-    QSizePolicy, QVBoxLayout, QWidget, QDialog, QDialogButtonBox, QMenu, QFileDialog)
+    QSizePolicy, QVBoxLayout, QWidget, QDialog, QDialogButtonBox, QFileDialog)
 
 from . import agent
 from .desktop import Desktop, WIN
@@ -522,6 +522,9 @@ class Panel(QMainWindow):
             return
         self.active.stop.clear()
         self.active.visible = self.follow.isChecked()
+        if main and WIN:
+            import win32api
+            self.active.pointer = win32api.GetCursorPos()
         self.active.observe = self.bus.activity.emit if self.active.visible else lambda _: None
         self.busy = True
         self.controls(False)

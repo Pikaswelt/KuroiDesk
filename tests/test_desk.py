@@ -70,7 +70,7 @@ class Live(unittest.TestCase):
                 break
             time.sleep(.1)
         else:
-            self.fail("Terminal missing")
+            self.fail(f"Terminal missing from private test desktop: {titles}")
         desk.batch([dict(op="wait",ms=250),dict(op="type",text="printf '\\033]0;KuroiVerified\\007'"),
                     dict(op="key",keys="enter"),dict(op="wait",ms=250)])
         self.assertIn("KuroiVerified",[r["title"] for r in desk.batch([dict(op="windows")])[0]])
