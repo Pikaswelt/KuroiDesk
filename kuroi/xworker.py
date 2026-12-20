@@ -119,7 +119,8 @@ def action(a):
     def xd(*args):
         return command("xdotool", *args).decode(errors="replace").strip()
     if op == "screen":
-        data = command("scrot", "-p", "-z", "-")
+        area = ["-a","0,0,1280,720"] if private else []
+        data = command("scrot", "-p", "-z", *area, "-")
         return base64.b64encode(data).decode("ascii")
     if op == "windows":
         try:

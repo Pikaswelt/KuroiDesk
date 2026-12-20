@@ -192,5 +192,5 @@ class Desktop:
         self.check()
         img = self.driver.screen()
         if img.size != (self.width, self.height):
-            raise RuntimeError("Auflösung geändert. Sitzung neu starten.")
+            raise RuntimeError(f"Auflösung geändert: {self.width}×{self.height} → {img.size}. Sitzung neu starten.")
         return img
